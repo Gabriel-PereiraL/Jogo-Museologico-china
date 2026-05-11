@@ -18,20 +18,42 @@
       --cor-roxo:         #9070d0;
       --raio:             10px;
       --transicao:        0.3s ease;
+
+      /* Kiosk scale — target 1080×1920 */
+      --kiosk-max-w: 900px;
     }
 
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+    }
 
     body {
       background: var(--cor-fundo);
       font-family: Georgia, 'Times New Roman', serif;
       display: flex;
       justify-content: center;
-      align-items: center;
+      align-items: flex-start;
       min-height: 100vh;
-      padding: 1.25rem;
+      min-height: 100dvh;
+      padding: 0;
       -webkit-user-select: none;
       user-select: none;
+      overflow-x: hidden;
+      overflow-y: auto;
+    }
+
+    /* Subtle grain overlay for atmosphere */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 1000;
+      opacity: 0.35;
     }
 
     #overlay-transicao {
@@ -95,50 +117,70 @@
     #tela-jogo.tensao-media { animation: pulsarTensao      2.2s ease-in-out infinite; }
     #tela-jogo.tensao-alta  { animation: pulsarTensaoForte 1.1s ease-in-out infinite; }
 
-    #app { width: 100%; max-width: 620px; position: relative; }
+    /* ══════════════════════════════════
+       APP WRAPPER — portrait kiosk
+    ══════════════════════════════════ */
+    #app {
+      width: 100%;
+      max-width: var(--kiosk-max-w);
+      min-height: 100vh;
+      min-height: 100dvh;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      padding: 0 2.5rem 3rem;
+    }
 
-    /* ═══ MENU ═══ */
+    /* ══════════════════════════════════
+       MENU
+    ══════════════════════════════════ */
     #tela-menu {
-      display: flex; flex-direction: column; align-items: center; gap: 0;
-      background: var(--cor-painel); border: 1px solid var(--cor-borda);
-      border-radius: 14px; padding: 2.5rem 2rem 2rem;
-      box-shadow: 0 0 80px rgba(200,120,20,0.08);
+      display: flex; flex-direction: column; align-items: center;
+      justify-content: center;
+      gap: 0;
+      flex: 1;
+      padding: 4rem 2rem 4rem;
       opacity: 0; transition: opacity 0.6s ease;
     }
     #tela-menu.visivel { opacity: 1; }
 
     #menu-ornamento-top {
-      font-size: 11px; font-family: Arial, sans-serif;
-      color: var(--cor-borda); letter-spacing: 0.4em;
-      margin-bottom: 1.4rem; text-transform: uppercase;
+      font-size: 13px; font-family: Arial, sans-serif;
+      color: var(--cor-borda); letter-spacing: 0.5em;
+      margin-bottom: 2rem; text-transform: uppercase;
     }
     #menu-titulo {
-      font-size: clamp(22px,5vw,30px); font-weight: normal;
+      font-size: clamp(28px, 5vw, 46px); font-weight: normal;
       color: var(--cor-ouro); letter-spacing: 0.08em;
-      text-align: center; line-height: 1.3; margin-bottom: 0.5rem;
+      text-align: center; line-height: 1.3; margin-bottom: 0.6rem;
     }
     #menu-subtitulo {
-      font-size: 13px; font-family: Arial, sans-serif;
+      font-size: clamp(13px, 2vw, 17px); font-family: Arial, sans-serif;
       color: var(--cor-texto-dim); text-align: center;
-      letter-spacing: 0.12em; margin-bottom: 2.2rem;
+      letter-spacing: 0.14em; margin-bottom: 2.8rem;
     }
     #menu-emblema {
-      font-size: 58px; line-height: 1; margin-bottom: 2rem;
+      font-size: clamp(72px, 14vw, 110px); line-height: 1; margin-bottom: 3rem;
       animation: pulsarEmblema 3s ease-in-out infinite;
     }
     @keyframes pulsarEmblema {
       0%,100% { opacity: 0.85; transform: scale(1); }
       50%     { opacity: 1;    transform: scale(1.06); }
     }
-    #menu-botoes { display: flex; flex-direction: column; gap: 0.75rem; width: 100%; max-width: 280px; }
+    #menu-botoes {
+      display: flex; flex-direction: column; gap: 1rem;
+      width: 100%; max-width: 380px;
+    }
 
     .btn-menu {
       background: transparent; border: 1px solid var(--cor-borda);
-      color: var(--cor-texto); font-family: Arial, sans-serif; font-size: 15px;
-      padding: 0.85rem 1.5rem; border-radius: 8px; cursor: pointer;
+      color: var(--cor-texto); font-family: Arial, sans-serif;
+      font-size: clamp(15px, 2.5vw, 19px);
+      padding: 1.1rem 1.5rem; border-radius: 10px; cursor: pointer;
       text-align: center; letter-spacing: 0.06em;
       transition: background 0.2s, border-color 0.2s, color 0.2s, transform 0.1s;
       -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+      min-height: 60px;
     }
     .btn-menu:hover, .btn-menu:focus-visible {
       background: rgba(80,50,8,0.4); border-color: var(--cor-borda-hover);
@@ -149,18 +191,21 @@
     .btn-menu.destaque:hover { background: rgba(150,100,20,0.25); }
 
     #menu-lang-selector {
-      display: flex; gap: 0.5rem; justify-content: center;
-      width: 100%; max-width: 280px;
+      display: flex; gap: 0.6rem; justify-content: center;
+      width: 100%; max-width: 380px;
+      margin-top: 0.5rem;
     }
     .btn-lang-inline {
       flex: 1;
       background: transparent; border: 1px solid var(--cor-borda);
-      color: var(--cor-texto-dim); font-family: Arial, sans-serif; font-size: 13px;
-      padding: 0.55rem 0.4rem; border-radius: 7px; cursor: pointer;
+      color: var(--cor-texto-dim); font-family: Arial, sans-serif;
+      font-size: clamp(12px, 2vw, 15px);
+      padding: 0.7rem 0.4rem; border-radius: 8px; cursor: pointer;
       text-align: center; letter-spacing: 0.03em;
       transition: background 0.15s, border-color 0.15s, color 0.15s, transform 0.1s;
       -webkit-tap-highlight-color: transparent; touch-action: manipulation;
-      display: flex; align-items: center; justify-content: center; gap: 0.35rem;
+      display: flex; align-items: center; justify-content: center; gap: 0.4rem;
+      min-height: 54px;
     }
     .btn-lang-inline:hover {
       background: rgba(80,50,8,0.35); border-color: var(--cor-borda-hover);
@@ -171,173 +216,363 @@
       background: rgba(150,100,20,0.12);
     }
     .btn-lang-inline:active { transform: scale(0.95); }
-    .btn-lang-inline .flag { font-size: 16px; line-height: 1; }
-    .btn-lang-inline .code { font-size: 11px; font-weight: bold; letter-spacing: 0.05em; }
+    .btn-lang-inline .flag { font-size: clamp(16px, 3vw, 22px); line-height: 1; }
+    .btn-lang-inline .code { font-size: clamp(11px, 1.8vw, 14px); font-weight: bold; letter-spacing: 0.05em; }
 
-    #menu-rodape { margin-top: 2rem; font-size: 11px; font-family: Arial, sans-serif; color: var(--cor-borda); letter-spacing: 0.15em; }
+    #menu-rodape {
+      margin-top: 2.5rem; font-size: 12px; font-family: Arial, sans-serif;
+      color: var(--cor-borda); letter-spacing: 0.2em;
+    }
 
-    /* ═══ ESTATÍSTICAS ═══ */
+    /* ══════════════════════════════════
+       ESTATÍSTICAS
+    ══════════════════════════════════ */
     #tela-stats {
-      display: none; flex-direction: column; gap: 1.2rem;
-      background: var(--cor-painel); border: 1px solid var(--cor-borda);
-      border-radius: 14px; padding: 2rem 1.75rem;
-      box-shadow: 0 0 60px rgba(200,120,20,0.06);
+      display: none; flex-direction: column; gap: 1.4rem;
+      flex: 1; padding: 3rem 0 4rem;
       opacity: 0; transition: opacity 0.4s ease;
     }
     #tela-stats.visivel { opacity: 1; }
-    .stats-header { display: flex; align-items: center; gap: 0.75rem; border-bottom: 1px solid var(--cor-borda); padding-bottom: 1rem; }
-    .stats-header h2 { font-size: 17px; font-weight: normal; color: var(--cor-ouro); letter-spacing: 0.06em; flex: 1; }
+    .stats-header {
+      display: flex; align-items: center; gap: 0.75rem;
+      border-bottom: 1px solid var(--cor-borda); padding-bottom: 1.2rem;
+    }
+    .stats-header h2 {
+      font-size: clamp(16px, 3vw, 22px); font-weight: normal;
+      color: var(--cor-ouro); letter-spacing: 0.06em; flex: 1;
+    }
     .btn-voltar {
       background: transparent; border: 1px solid var(--cor-borda);
-      color: var(--cor-texto-dim); font-family: Arial, sans-serif; font-size: 12px;
-      padding: 0.4rem 0.9rem; border-radius: 6px; cursor: pointer;
+      color: var(--cor-texto-dim); font-family: Arial, sans-serif;
+      font-size: clamp(13px, 2vw, 16px);
+      padding: 0.6rem 1.2rem; border-radius: 7px; cursor: pointer;
       letter-spacing: 0.06em; transition: all 0.15s;
       -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+      min-height: 48px;
     }
     .btn-voltar:hover { border-color: var(--cor-borda-hover); color: var(--cor-ouro); }
-    .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.9rem; }
+    .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
     .stat-card {
       background: rgba(30,18,0,0.6); border: 1px solid var(--cor-borda);
-      border-radius: 10px; padding: 1.1rem 1rem;
-      display: flex; flex-direction: column; align-items: center; gap: 0.4rem;
+      border-radius: 12px; padding: 1.4rem 1rem;
+      display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
     }
-    .stat-card-icon { font-size: 26px; }
-    .stat-card-valor { font-size: 30px; color: var(--cor-ouro); font-family: Georgia, serif; }
-    .stat-card-label { font-size: 11px; font-family: Arial, sans-serif; color: var(--cor-texto-dim); text-transform: uppercase; letter-spacing: 0.1em; text-align: center; }
-    .stats-barra-container { background: rgba(30,18,0,0.6); border: 1px solid var(--cor-borda); border-radius: 10px; padding: 1rem 1.2rem; }
-    .stats-barra-label { display: flex; justify-content: space-between; font-size: 12px; font-family: Arial, sans-serif; color: var(--cor-texto-dim); margin-bottom: 0.5rem; }
-    .barra-visual { height: 6px; background: var(--cor-borda); border-radius: 3px; overflow: hidden; margin-bottom: 0.6rem; }
-    .barra-visual-fill { height: 100%; border-radius: 3px; transition: width 0.8s ease; }
+    .stat-card-icon { font-size: clamp(28px, 5vw, 36px); }
+    .stat-card-valor { font-size: clamp(30px, 6vw, 42px); color: var(--cor-ouro); font-family: Georgia, serif; }
+    .stat-card-label {
+      font-size: clamp(11px, 1.8vw, 14px); font-family: Arial, sans-serif;
+      color: var(--cor-texto-dim); text-transform: uppercase;
+      letter-spacing: 0.1em; text-align: center;
+    }
+    .stats-barra-container {
+      background: rgba(30,18,0,0.6); border: 1px solid var(--cor-borda);
+      border-radius: 12px; padding: 1.2rem 1.4rem;
+    }
+    .stats-barra-label {
+      display: flex; justify-content: space-between;
+      font-size: clamp(12px, 2vw, 15px); font-family: Arial, sans-serif;
+      color: var(--cor-texto-dim); margin-bottom: 0.5rem;
+    }
+    .barra-visual { height: 7px; background: var(--cor-borda); border-radius: 4px; overflow: hidden; margin-bottom: 0.8rem; }
+    .barra-visual-fill { height: 100%; border-radius: 4px; transition: width 0.8s ease; }
     .barra-vitoria { background: var(--cor-ouro); }
     .barra-derrota { background: var(--cor-alerta); }
     .barra-alternativo { background: var(--cor-roxo); }
     #btn-resetar-stats {
       margin-top: 0.5rem; background: transparent;
       border: 1px solid rgba(208,80,48,0.4); color: rgba(208,80,48,0.7);
-      font-family: Arial, sans-serif; font-size: 13px; padding: 0.65rem;
-      border-radius: 8px; cursor: pointer; width: 100%; letter-spacing: 0.06em;
-      transition: all 0.15s; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+      font-family: Arial, sans-serif; font-size: clamp(13px, 2vw, 16px);
+      padding: 0.85rem; border-radius: 9px; cursor: pointer; width: 100%;
+      letter-spacing: 0.06em; transition: all 0.15s;
+      -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+      min-height: 54px;
     }
     #btn-resetar-stats:hover { border-color: var(--cor-alerta); color: var(--cor-alerta); background: rgba(208,80,48,0.08); }
 
-    /* ═══ IDIOMA ═══ */
+    /* ══════════════════════════════════
+       IDIOMA
+    ══════════════════════════════════ */
     #tela-idioma {
-      display: none; flex-direction: column; gap: 1.2rem;
-      background: var(--cor-painel); border: 1px solid var(--cor-borda);
-      border-radius: 14px; padding: 2rem 1.75rem;
-      box-shadow: 0 0 60px rgba(200,120,20,0.06);
+      display: none; flex-direction: column; gap: 1.4rem;
+      flex: 1; padding: 3rem 0 4rem;
       opacity: 0; transition: opacity 0.4s ease;
     }
     #tela-idioma.visivel { opacity: 1; }
-    .idioma-header { display: flex; align-items: center; gap: 0.75rem; border-bottom: 1px solid var(--cor-borda); padding-bottom: 1rem; }
-    .idioma-header h2 { font-size: 17px; font-weight: normal; color: var(--cor-ouro); letter-spacing: 0.06em; flex: 1; }
-    .idioma-opcoes { display: flex; flex-direction: column; gap: 0.75rem; }
+    .idioma-header {
+      display: flex; align-items: center; gap: 0.75rem;
+      border-bottom: 1px solid var(--cor-borda); padding-bottom: 1.2rem;
+    }
+    .idioma-header h2 {
+      font-size: clamp(15px, 2.5vw, 20px); font-weight: normal;
+      color: var(--cor-ouro); letter-spacing: 0.06em; flex: 1;
+    }
+    .idioma-opcoes { display: flex; flex-direction: column; gap: 1rem; }
     .btn-idioma {
       background: transparent; border: 1px solid var(--cor-borda);
-      color: var(--cor-texto); font-family: Arial, sans-serif; font-size: 15px;
-      padding: 1rem 1.4rem; border-radius: 8px; cursor: pointer;
-      text-align: left; display: flex; align-items: center; gap: 1rem;
-      transition: all 0.15s; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+      color: var(--cor-texto); font-family: Arial, sans-serif;
+      font-size: clamp(15px, 2.5vw, 19px);
+      padding: 1.2rem 1.6rem; border-radius: 10px; cursor: pointer;
+      text-align: left; display: flex; align-items: center; gap: 1.2rem;
+      transition: all 0.15s; -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation; min-height: 68px;
     }
     .btn-idioma:hover { background: rgba(80,50,8,0.4); border-color: var(--cor-borda-hover); color: var(--cor-ouro-claro); }
     .btn-idioma.ativo { border-color: var(--cor-ouro); color: var(--cor-ouro); background: rgba(150,100,20,0.12); }
-    .idioma-flag { font-size: 22px; }
+    .idioma-flag { font-size: clamp(22px, 4vw, 30px); }
     .idioma-nome { flex: 1; }
-    .idioma-check { color: var(--cor-ouro); font-size: 14px; }
+    .idioma-check { color: var(--cor-ouro); font-size: 16px; }
 
-    /* ═══ JOGO ═══ */
+    /* ══════════════════════════════════
+       JOGO — portrait kiosk
+    ══════════════════════════════════ */
     #tela-jogo {
-      display: none; flex-direction: column; gap: 1.1rem;
-      background: var(--cor-painel); border: 1px solid var(--cor-borda);
-      border-radius: 14px; padding: 1.75rem;
-      box-shadow: 0 0 60px rgba(200,120,20,0.06);
+      display: none; flex-direction: column; gap: 1.2rem;
+      flex: 1; padding: 2rem 0 3rem;
       opacity: 0; transition: opacity 0.4s ease;
     }
     #tela-jogo.visivel { opacity: 1; }
 
     #header {
       display: flex; justify-content: space-between; align-items: center;
-      border-bottom: 1px solid var(--cor-borda); padding-bottom: 1rem;
+      border-bottom: 1px solid var(--cor-borda); padding-bottom: 1.1rem;
       gap: 0.75rem; flex-wrap: wrap;
     }
     #header-esquerda { display: flex; align-items: center; gap: 0.75rem; }
     #btn-menu-voltar {
       background: transparent; border: 1px solid var(--cor-borda);
-      color: var(--cor-texto-dim); font-family: Arial, sans-serif; font-size: 11px;
-      padding: 0.3rem 0.7rem; border-radius: 5px; cursor: pointer;
+      color: var(--cor-texto-dim); font-family: Arial, sans-serif;
+      font-size: clamp(12px, 2vw, 14px);
+      padding: 0.45rem 0.9rem; border-radius: 6px; cursor: pointer;
       letter-spacing: 0.06em; transition: all 0.15s;
       -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+      min-height: 42px;
     }
     #btn-menu-voltar:hover { border-color: var(--cor-borda-hover); color: var(--cor-ouro); }
-    #titulo { font-size: 14px; font-weight: normal; color: var(--cor-ouro); letter-spacing: 0.06em; }
-    #stats { display: flex; gap: 1.25rem; }
-    .stat { display: flex; flex-direction: column; align-items: center; gap: 5px; }
-    .stat-label { font-size: 10px; font-family: Arial, sans-serif; color: var(--cor-texto-dim); text-transform: uppercase; letter-spacing: 0.1em; }
-    .barra { display: flex; gap: 5px; }
-    .pip { width: 22px; height: 8px; border-radius: 4px; border: 1px solid var(--cor-borda); background: transparent; transition: background 0.4s, border-color 0.4s; }
+    #titulo {
+      font-size: clamp(14px, 2.5vw, 18px); font-weight: normal;
+      color: var(--cor-ouro); letter-spacing: 0.06em;
+    }
+    #stats { display: flex; gap: 1.5rem; }
+    .stat { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+    .stat-label {
+      font-size: clamp(10px, 1.6vw, 12px); font-family: Arial, sans-serif;
+      color: var(--cor-texto-dim); text-transform: uppercase; letter-spacing: 0.1em;
+    }
+    .barra { display: flex; gap: 6px; }
+    .pip {
+      width: clamp(22px, 4vw, 32px); height: 10px;
+      border-radius: 5px; border: 1px solid var(--cor-borda);
+      background: transparent; transition: background 0.4s, border-color 0.4s;
+    }
     .pip.prog-on { background: var(--cor-ouro);  border-color: var(--cor-ouro); }
     .pip.sus-on  { background: var(--cor-alerta); border-color: var(--cor-alerta); }
-    #ornamento { text-align: center; color: var(--cor-borda); font-size: 13px; font-family: Arial, sans-serif; letter-spacing: 0.35em; }
+    #ornamento {
+      text-align: center; color: var(--cor-borda);
+      font-size: clamp(13px, 2vw, 16px); font-family: Arial, sans-serif;
+      letter-spacing: 0.4em;
+    }
 
+    /* Scene image — taller for portrait */
     #cena-imagem-wrap {
-      width: 100%; height: 155px; border-radius: 8px; overflow: hidden;
+      width: 100%;
+      height: clamp(200px, 32vw, 320px);
+      border-radius: 10px; overflow: hidden;
       border: 1px solid #2a1a04; background: #060300;
       display: flex; align-items: center; justify-content: center; position: relative;
     }
     #cena-imagem { width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.5s ease; }
-    #cena-imagem-placeholder { font-size: 52px; display: none; }
+    #cena-imagem-placeholder { font-size: 64px; display: none; }
 
-    #cena-area { display: flex; flex-direction: column; gap: 1rem; opacity: 1; transition: opacity 0.3s ease; }
+    #cena-area { display: flex; flex-direction: column; gap: 1.2rem; opacity: 1; transition: opacity 0.3s ease; }
     #cena-area.oculto { opacity: 0; }
-    #cena-texto { font-size: 16px; line-height: 1.8; color: var(--cor-texto); }
+    #cena-texto {
+      font-size: clamp(16px, 2.6vw, 21px);
+      line-height: 1.9;
+      color: var(--cor-texto);
+    }
 
+    /* ══════════════════════════════════
+       FEEDBACK — improved for kiosk readability
+       Larger text, longer display, slower animation
+    ══════════════════════════════════ */
     #feedback-box {
-      font-family: Arial, sans-serif; font-size: 13px;
-      padding: 0.5rem 0.9rem; border-radius: 6px;
+      font-family: Arial, sans-serif;
+      font-size: clamp(16px, 2.4vw, 20px);
+      padding: 1rem 1.3rem;
+      border-radius: 8px;
       border-left: 3px solid var(--cor-borda-hover);
-      background: rgba(80,50,10,0.25); color: var(--cor-texto);
-      line-height: 1.5; opacity: 0; max-height: 0; overflow: hidden;
-      transition: opacity 0.25s ease, max-height 0.25s ease;
+      background: rgba(80,50,10,0.2);
+      color: var(--cor-texto);
+      line-height: 1.65;
+      opacity: 0;
+      max-height: 0;
+      overflow: hidden;
+      /* Slower, calmer transitions for public exhibition */
+      transition: opacity 0.55s ease, max-height 0.55s ease;
     }
-    #feedback-box.visivel      { opacity: 1; max-height: 80px; }
-    #feedback-box.positivo     { border-color: var(--cor-ouro);   color: #c8a040; background: rgba(140,96,0,0.15); }
-    #feedback-box.negativo     { border-color: var(--cor-alerta); color: #c05030; background: rgba(140,50,20,0.15); }
-    #feedback-box.neutro       { border-color: var(--cor-borda-hover); color: var(--cor-texto); }
+    #feedback-box.visivel {
+      opacity: 1;
+      max-height: 140px;
+    }
+    /* All feedback variants use the same neutral style — no color hints */
+    #feedback-box.positivo,
+    #feedback-box.negativo,
+    #feedback-box.neutro {
+      border-color: var(--cor-borda-hover);
+      color: var(--cor-texto);
+      background: rgba(80,50,10,0.2);
+    }
 
-    #botoes { display: flex; flex-direction: column; gap: 0.7rem; }
-    .btn-escolha {
-      background: transparent; border: 1px solid var(--cor-borda);
-      color: var(--cor-texto); font-family: Arial, sans-serif; font-size: 15px;
-      padding: 0.85rem 1.2rem; border-radius: 8px; cursor: pointer;
-      text-align: left; line-height: 1.4; opacity: 0; transform: translateY(8px);
-      transition: background 0.15s, border-color 0.15s, color 0.15s, transform 0.12s, opacity 0.3s;
-      -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+    /* ══════════════════════════════════
+       CHOICE CARDS — portrait kiosk
+       2-column grid, uniform neutral style
+       Image containers prepared for future 1:1 images
+    ══════════════════════════════════ */
+    #botoes {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1rem;
     }
-    .btn-escolha.visivel { opacity: 1; transform: translateY(0); }
-    .btn-escolha:hover, .btn-escolha:focus-visible {
-      background: rgba(80,50,8,0.4); border-color: var(--cor-borda-hover);
-      color: var(--cor-ouro-claro); outline: none;
-    }
-    .btn-escolha.pressionado { background: #6a3e08; border-color: var(--cor-ouro); color: #fff5d0; transform: scale(0.97); }
 
+    .card-escolha {
+      background: rgba(20,12,0,0.7);
+      border: 1px solid var(--cor-borda);
+      border-radius: 12px;
+      cursor: pointer;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      opacity: 0;
+      transform: translateY(12px);
+      transition:
+        border-color 0.2s,
+        background   0.2s,
+        opacity      0.35s ease,
+        transform    0.35s ease,
+        box-shadow   0.2s;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+      position: relative;
+    }
+
+    .card-escolha.visivel {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .card-escolha:hover {
+      border-color: var(--cor-borda-hover);
+      background: rgba(60,36,4,0.7);
+      box-shadow: 0 0 18px rgba(160,100,20,0.14);
+    }
+
+    .card-escolha:active,
+    .card-escolha.pressionado {
+      transform: scale(0.96);
+      background: rgba(100,62,8,0.8);
+      border-color: var(--cor-ouro);
+    }
+
+    /*
+      Image area — prepared for future 1:1 (768×768) images.
+      Currently shows emoji placeholder; switching to real images
+      requires only setting .card-img src and removing onerror fallback.
+      aspect-ratio: 1 / 1 matches the target 768×768 spec.
+    */
+    .card-img-wrap {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      overflow: hidden;
+      background: #080401;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .card-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+
+    .card-img-placeholder {
+      position: absolute;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(32px, 7vw, 56px);
+      background: linear-gradient(135deg, #120800 0%, #1e1000 100%);
+    }
+
+    .card-img-overlay {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 45%;
+      background: linear-gradient(to top, rgba(8,4,0,0.85) 0%, transparent 100%);
+      pointer-events: none;
+    }
+
+    /* Card label — neutral, no badge hint */
+    .card-texto {
+      padding: 0.75rem 0.9rem 0.85rem;
+      font-family: Arial, sans-serif;
+      font-size: clamp(13px, 2.1vw, 16px);
+      line-height: 1.5;
+      color: var(--cor-texto);
+      text-align: center;
+      border-top: 1px solid rgba(74,46,8,0.5);
+      transition: color 0.2s;
+    }
+
+    .card-escolha:hover .card-texto {
+      color: var(--cor-ouro-claro);
+    }
+
+    /* Badge — hidden (removed hint system) */
+    .card-badge {
+      display: none;
+    }
+
+    /* Single-choice centering */
+    #botoes:has(.card-escolha:only-child) .card-escolha {
+      max-width: 340px;
+      margin: 0 auto;
+      grid-column: span 2;
+    }
+
+    /* Narrow screens fallback */
+    @media (max-width: 420px) {
+      #botoes { grid-template-columns: 1fr; }
+      #botoes:has(.card-escolha:only-child) .card-escolha {
+        grid-column: span 1;
+      }
+    }
+
+    /* ══════════════════════════════════
+       FIM
+    ══════════════════════════════════ */
     #tela-fim {
       display: none; flex-direction: column; align-items: center;
-      justify-content: center; gap: 1.2rem; text-align: center;
-      padding: 1.5rem; opacity: 0; transition: opacity 0.5s ease;
+      justify-content: center; gap: 1.5rem; text-align: center;
+      flex: 1; padding: 2rem 1rem;
+      opacity: 0; transition: opacity 0.5s ease;
     }
     #tela-fim.visivel { opacity: 1; }
-    #fim-icone  { font-size: 54px; line-height: 1; }
-    #fim-titulo { font-size: 22px; font-weight: normal; letter-spacing: 0.04em; }
+    #fim-icone  { font-size: clamp(54px, 10vw, 80px); line-height: 1; }
+    #fim-titulo { font-size: clamp(20px, 4vw, 30px); font-weight: normal; letter-spacing: 0.04em; }
     #fim-texto  {
-      font-size: 15px; line-height: 1.8; max-width: 420px;
+      font-size: clamp(15px, 2.2vw, 18px); line-height: 1.85; max-width: 520px;
       font-family: Arial, sans-serif; color: var(--cor-texto-dim);
     }
-    #fim-texto p { margin-bottom: 0.75em; }
+    #fim-texto p { margin-bottom: 0.9em; }
     #fim-texto p:last-child { margin-bottom: 0; }
     #fim-texto p:last-child:not(:first-child) {
       color: var(--cor-texto); font-style: italic;
       border-top: 1px solid var(--cor-borda);
-      padding-top: 0.75em; margin-top: 0.25em;
+      padding-top: 0.85em; margin-top: 0.3em;
     }
     #tela-fim.vitoria     #fim-titulo { color: var(--cor-ouro); }
     #tela-fim.derrota     #fim-titulo { color: var(--cor-alerta); }
@@ -345,39 +580,63 @@
 
     .btn-reiniciar {
       background: transparent; border: 1px solid var(--cor-borda-hover);
-      color: var(--cor-ouro); font-family: Arial, sans-serif; font-size: 15px;
-      padding: 0.75rem 2.2rem; border-radius: 8px; cursor: pointer; margin-top: 0.5rem;
-      transition: background 0.15s, transform 0.1s;
+      color: var(--cor-ouro); font-family: Arial, sans-serif;
+      font-size: clamp(15px, 2.5vw, 19px);
+      padding: 0.9rem 2.5rem; border-radius: 10px; cursor: pointer;
+      margin-top: 0.5rem; transition: background 0.15s, transform 0.1s;
       -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+      min-height: 58px;
     }
     .btn-reiniciar:hover  { background: rgba(150,100,30,0.25); }
     .btn-reiniciar:active { transform: scale(0.97); }
     #btn-menu-do-fim {
       background: transparent; border: 1px solid var(--cor-borda);
-      color: var(--cor-texto-dim); font-family: Arial, sans-serif; font-size: 13px;
-      padding: 0.6rem 1.6rem; border-radius: 8px; cursor: pointer;
-      transition: all 0.15s; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+      color: var(--cor-texto-dim); font-family: Arial, sans-serif;
+      font-size: clamp(13px, 2vw, 16px);
+      padding: 0.7rem 1.8rem; border-radius: 9px; cursor: pointer;
+      transition: all 0.15s; -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation; min-height: 52px;
     }
     #btn-menu-do-fim:hover { border-color: var(--cor-borda-hover); color: var(--cor-texto); }
 
+    /* Mute button — top-right corner */
     #btn-mute {
-      position: fixed; top: 14px; right: 14px;
-      background: rgba(20,12,0,0.7); border: 1px solid var(--cor-borda);
-      border-radius: 50%; width: 36px; height: 36px;
+      position: fixed; top: 18px; right: 18px;
+      background: rgba(20,12,0,0.75); border: 1px solid var(--cor-borda);
+      border-radius: 50%; width: 48px; height: 48px;
       display: flex; align-items: center; justify-content: center;
-      cursor: pointer; font-size: 16px; z-index: 100;
+      cursor: pointer; font-size: 20px; z-index: 100;
       transition: background 0.15s;
       -webkit-tap-highlight-color: transparent; touch-action: manipulation;
     }
-    #btn-mute:hover { background: rgba(80,50,10,0.7); }
+    #btn-mute:hover { background: rgba(80,50,10,0.75); }
 
-    @media (max-width: 480px) {
-      #tela-jogo      { padding: 1.1rem; }
-      #tela-menu      { padding: 1.8rem 1.1rem 1.5rem; }
-      #cena-texto     { font-size: 15px; }
-      .btn-escolha    { font-size: 14px; }
-      #cena-imagem-wrap { height: 120px; }
-      .stats-grid     { grid-template-columns: 1fr 1fr; }
+    /* ══════════════════════════════════
+       RESPONSIVE FINE-TUNING
+    ══════════════════════════════════ */
+
+    /* Large portrait (≥ 600px wide) — use more generous spacing */
+    @media (min-width: 600px) {
+      #app { padding: 0 4rem 4rem; }
+      #cena-imagem-wrap { height: clamp(260px, 28vw, 380px); }
+    }
+
+    /* Full kiosk (≥ 900px wide, tall screen) */
+    @media (min-width: 900px) and (min-height: 1200px) {
+      #app { padding: 0 5rem 5rem; }
+      #menu-titulo { font-size: 50px; }
+      #cena-texto { font-size: 22px; }
+      .card-texto { font-size: 17px; }
+      #feedback-box { font-size: 21px; }
+      .pip { width: 36px; height: 12px; }
+    }
+
+    /* Very small screens */
+    @media (max-width: 380px) {
+      #app { padding: 0 1.2rem 2rem; }
+      #cena-texto { font-size: 15px; }
+      .card-texto { font-size: 13px; }
+      #feedback-box { font-size: 15px; }
     }
   </style>
 </head>
@@ -487,14 +746,120 @@
 <script>
 "use strict";
 
+/* ═══════════════════════════════════════════════════════════════════════
+   IMAGENS DOS CARDS DE ESCOLHA
+   Future images: 1:1 aspect ratio, recommended 768×768px
+═══════════════════════════════════════════════════════════════════════ */
+const CHOICE_IMAGES = {
+  inicio: {
+    e0: { src: "imagens/opcao_portao_frontal.jpg",   emoji: "🚪" },
+    e1: { src: "imagens/opcao_muralha_fundos.jpg",   emoji: "🌿" },
+  },
+  portao: {
+    e0: { src: "imagens/opcao_conversar_guarda.jpg", emoji: "💬" },
+    e1: { src: "imagens/opcao_passar_rapido.jpg",    emoji: "💨" },
+  },
+  furtivo: {
+    e0: { src: "imagens/opcao_jardins.jpg",          emoji: "🌸" },
+    e1: { src: "imagens/opcao_corredores.jpg",       emoji: "🏮" },
+  },
+  jardins: {
+    e0: { src: "imagens/opcao_disfarce_servo.jpg",   emoji: "👘" },
+    e1: { src: "imagens/opcao_correr_arvores.jpg",   emoji: "🏃" },
+  },
+  disfarce_jardim: {
+    e0: { src: "imagens/opcao_avançar_disfarce.jpg", emoji: "👤" },
+  },
+  corredores: {
+    e0: { src: "imagens/opcao_esconder_coluna.jpg",  emoji: "🌑" },
+    e1: { src: "imagens/opcao_continuar_andando.jpg",emoji: "🚶" },
+  },
+  escondido: {
+    e0: { src: "imagens/opcao_disfarce_bau.jpg",     emoji: "📦" },
+    e1: { src: "imagens/opcao_avançar_silencio.jpg", emoji: "🤫" },
+  },
+  guarda_olhando: {
+    e0: { src: "imagens/opcao_reverencia.jpg",       emoji: "🙇" },
+    e1: { src: "imagens/opcao_desviar_chao.jpg",     emoji: "👀" },
+  },
+  passagem_secreta: {
+    e0: { src: "imagens/opcao_entrar_passagem.jpg",  emoji: "🚪" },
+    e1: { src: "imagens/opcao_ignorar_passagem.jpg", emoji: "➡️" },
+  },
+  corredor_central: {
+    e0: { src: "imagens/opcao_afirmar_audiencia.jpg",emoji: "📜" },
+    e1: { src: "imagens/opcao_infiltrar.jpg",        emoji: "🌀" },
+    /* e2 removed — the "look for another way" option has been removed */
+  },
+  final: {
+    e0: { src: "imagens/opcao_entregar_pergaminho.jpg", emoji: "👑" },
+  },
+};
+
+/* ═══════════════════════════════════════════════════════════════════════
+   renderCard — neutral style, no hint badges
+   Image area uses 1:1 aspect-ratio, prepared for 768×768 future images.
+═══════════════════════════════════════════════════════════════════════ */
+function renderCard({ texto, imagem, emoji, tipo, onPress }) {
+  var card = document.createElement("div");
+  card.className = "card-escolha";
+
+  // Badge element kept in DOM for API compatibility but hidden via CSS
+  var badge = document.createElement("div");
+  badge.className = "card-badge " + (tipo || "neutro");
+  badge.textContent = "◇";
+  card.appendChild(badge);
+
+  // Image area — 1:1 ratio, ready for 768×768 images
+  var imgWrap = document.createElement("div");
+  imgWrap.className = "card-img-wrap";
+
+  var img = document.createElement("img");
+  img.className = "card-img";
+  img.alt = texto;
+  img.src = imagem || "";
+
+  var ph = document.createElement("div");
+  ph.className = "card-img-placeholder";
+  ph.textContent = emoji || "◇";
+
+  var overlay = document.createElement("div");
+  overlay.className = "card-img-overlay";
+
+  img.onload  = function() { img.style.opacity = "1"; };
+  img.onerror = function() {
+    img.style.display = "none";
+    ph.style.display  = "flex";
+  };
+  if (!imagem) { img.onerror(); }
+
+  imgWrap.appendChild(img);
+  imgWrap.appendChild(ph);
+  imgWrap.appendChild(overlay);
+  card.appendChild(imgWrap);
+
+  // Label
+  var label = document.createElement("div");
+  label.className = "card-texto";
+  label.textContent = texto;
+  card.appendChild(label);
+
+  // Interaction
+  card.addEventListener("pointerdown", function() {
+    card.classList.add("pressionado");
+    setTimeout(function() { card.classList.remove("pressionado"); }, 250);
+    if (typeof onPress === "function") onPress();
+  });
+
+  return card;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   I18n
+═══════════════════════════════════════════════════════════════════════ */
 const I18n = (() => {
   const TEXTOS = {
-
-    /* ══════════════════════════════════════════════
-       PORTUGUÊS
-    ══════════════════════════════════════════════ */
     pt: {
-      // Interface
       "menu.titulo":          "O Selo do Imperador",
       "menu.subtitulo":       "Uma conspiração na Cidade Proibida",
       "menu.jogar":           "Jogar",
@@ -513,129 +878,91 @@ const I18n = (() => {
       "stats.alternativos":   "Alternativos",
       "stats.resetar":        "Resetar estatísticas",
       "idioma.titulo":        "Idioma / Language / 中文",
-
-      // Fins
       "fim.vitoria.icone":   "☆",
       "fim.vitoria.titulo":  "O Império foi salvo",
       "fim.vitoria.texto":   "O Imperador quebra o selo falso diante da corte. Ele reconhece a marca verdadeira no pergaminho que Li Wei trouxe. Uma ordem é dada em voz baixa — e os conspiradores são levados ainda antes do amanhecer. O destino do Império mudou nessa noite.",
       "fim.vitoria.var.baixa_sus":  "Li Wei passou como uma sombra. Nenhum guarda suspeitou — e a conspiração não teve chance de reagir.",
       "fim.vitoria.var.media_sus":  "Houve momentos de risco, mas a determinação de Li Wei foi mais forte que qualquer obstáculo.",
       "fim.vitoria.var.alta_sus":   "Li Wei chegou por pouco. Cada passo foi uma aposta — e a coragem valeu mais que a cautela.",
-
       "fim.alternativo.icone":  "◇",
       "fim.alternativo.titulo": "A verdade chegou a tempo",
       "fim.alternativo.texto":  "A mensagem alcança as mãos do Imperador no exato momento em que os guardas imobilizam Li Wei. Ele lê. Seus olhos fecham por um instante. E então ordena a libertação do mensageiro. A missão custou a liberdade — mas salvou o trono.",
       "fim.alternativo.var.rapido":    "Ousadia pura. Li Wei forçou cada passagem e chegou no limite — mas chegou.",
       "fim.alternativo.var.cauteloso": "A cautela quase foi suficiente. Quase.",
-
       "fim.derrota.icone":   "◆",
       "fim.derrota.titulo":  "A conspiração venceu",
       "fim.derrota.texto":   "Li Wei é capturado antes de alcançar o salão. O pergaminho com o selo verdadeiro some nas mãos dos guardas corruptos. Nas masmorras da Cidade Proibida, o silêncio é absoluto — e o Império não saberá o que perdeu esta noite.",
       "fim.derrota.var.baixa_sus":  "A missão terminou cedo demais. A Cidade Proibida não perdoa quem chega despreparado.",
       "fim.derrota.var.alta_sus":   "Cada erro deixou um rastro. Os conspiradores estavam esperando.",
 
-      // Cenas
-      "cena.inicio.texto":
-        "Li Wei para diante do imenso Portão Meridiano — Wu Men — entrada principal da Cidade Proibida. As muralhas vermelhas se erguem acima dele como paredes de um mundo proibido. Sob as vestes, o pergaminho com o selo verdadeiro pesa como chumbo. Se for descoberto aqui, não haverá julgamento. Apenas o silêncio das masmorras.",
-      "cena.inicio.textoAlt":
-        "Li Wei chega ao Portão Meridiano com o coração disparado. Dois guardas já fixam o olhar nele. Um movimento errado agora — e a conspiração vence antes mesmo de ser exposta.",
+      /* INTRO — rewritten for clarity and urgency (change #2) */
+      "cena.inicio.texto": "Li Wei é um mensageiro imperial com uma única missão: entregar o pergaminho com o selo verdadeiro ao Imperador antes que seja tarde. Dentro da Cidade Proibida, conspiradores usam um selo forjado para tomar o poder — e têm até o amanhecer para agir. Se o Imperador não vir a prova esta noite, o Império cai.\n\nLi Wei para diante do imenso Portão Meridiano. As muralhas vermelhas se erguem à sua volta. Sob as vestes, o pergaminho pesa como chumbo. Ser descoberto agora significa morte — sem julgamento.",
+      "cena.inicio.textoAlt": "Li Wei chega ao Portão Meridiano com o coração disparado. Dois guardas já fixam o olhar nele — e a noite está passando. Um erro agora, e a conspiração vence antes de ser exposta.",
       "cena.inicio.e0.texto":    "Tentar passar pelo Portão Meridiano",
       "cena.inicio.e0.feedback": "Li Wei respira fundo e avança em direção aos guardas.",
       "cena.inicio.e1.texto":    "Contornar as muralhas e buscar entrada pelos fundos",
       "cena.inicio.e1.feedback": "Li Wei se afasta sem pressa, sem olhar para trás.",
 
-      "cena.portao.texto":
-        "No Portão Meridiano, dois guardas cruzam suas lanças bloqueando a passagem. Atrás deles, o vasto pátio de pedra leva ao coração do poder imperial. Um dos guardas observa Li Wei com uma atenção que vai além da rotina.",
-      "cena.portao.textoAlt":
-        "O movimento no portão desacelera. Um dos guardas ajusta a lança e dá um passo à frente. Seus olhos dizem que já decidiram que há algo errado.",
+      "cena.portao.texto": "No Portão Meridiano, dois guardas cruzam suas lanças bloqueando a passagem. Atrás deles, o vasto pátio de pedra leva ao coração do poder imperial. Um dos guardas observa Li Wei com uma atenção que vai além da rotina.",
+      "cena.portao.textoAlt": "O movimento no portão desacelera. Um dos guardas ajusta a lança e dá um passo à frente. Seus olhos dizem que já decidiram que há algo errado.",
       "cena.portao.e0.texto":    "Inventar uma história e tentar convencer os guardas",
-      "cena.portao.e0.feedback": "+1 suspeita — a história funcionou, mas o guarda anotou o rosto.",
+      "cena.portao.e0.feedback": "A história funcionou — mas o guarda anotou o rosto.",
       "cena.portao.e1.texto":    "Aguardar uma abertura e passar rapidamente",
-      "cena.portao.e1.feedback": "+2 suspeita — um guarda gritou. Li Wei não parou.",
-
-      "cena.furtivo.texto":
-        "Longe do portão principal, Li Wei encontra os limites menos vigiados da muralha. Dois caminhos se abrem: os Jardins Imperiais, com sua vegetação densa e pavilhões escuros, ou os corredores internos de serviço que cortam o palácio por baixo.",
-      "cena.furtivo.textoAlt":
-        "Li Wei contorna as muralhas com passos lentos e calculados. Qualquer ruído fora do lugar pode selar seu destino.",
+      "cena.portao.e1.feedback": "Um guarda gritou. Li Wei não parou.",
+      "cena.furtivo.texto": "Longe do portão principal, Li Wei encontra os limites menos vigiados da muralha. Dois caminhos se abrem: os Jardins Imperiais, com sua vegetação densa e pavilhões escuros, ou os corredores internos de serviço que cortam o palácio por baixo.",
+      "cena.furtivo.textoAlt": "Li Wei contorna as muralhas com passos lentos e calculados. Qualquer ruído fora do lugar pode selar seu destino.",
       "cena.furtivo.e0.texto":    "Atravessar pelos Jardins Imperiais",
-      "cena.furtivo.e0.feedback": "+1 progresso — a vegetação oferece cobertura suficiente.",
+      "cena.furtivo.e0.feedback": "A vegetação oferece cobertura suficiente.",
       "cena.furtivo.e1.texto":    "Usar os corredores internos de serviço",
-      "cena.furtivo.e1.feedback": "+1 progresso — os corredores estão silenciosos por ora.",
-
-      "cena.jardins.texto":
-        "O Jardim Imperial se abre diante de Li Wei — árvores retorcidas de séculos, pedras que guardam histórias e pavilhões onde a luz das lanternas treme. Nobres passeiam ao longe. Servos dobram a espinha sobre canteiros. Em um cesto próximo, alguém deixou roupas de trabalho.",
-      "cena.jardins.textoAlt":
-        "O jardim silencia quando Li Wei passa. Um nobre pára o passo e observa por tempo demais. Os servos fingem não ver — mas veem.",
+      "cena.furtivo.e1.feedback": "Os corredores estão silenciosos por ora.",
+      "cena.jardins.texto": "O Jardim Imperial se abre diante de Li Wei — árvores retorcidas de séculos, pedras que guardam histórias e pavilhões onde a luz das lanternas treme. Nobres passeiam ao longe. Servos dobram a espinha sobre canteiros. Em um cesto próximo, alguém deixou roupas de trabalho.",
+      "cena.jardins.textoAlt": "O jardim silencia quando Li Wei passa. Um nobre pára o passo e observa por tempo demais. Os servos fingem não ver — mas veem.",
       "cena.jardins.e0.texto":    "Vestir as roupas e fingir ser um servo dos jardins",
       "cena.jardins.e0.feedback": "Li Wei pega as roupas sem pressa. Ninguém olha.",
       "cena.jardins.e1.texto":    "Correr entre as árvores direto ao palácio",
-      "cena.jardins.e1.feedback": "+1 suspeita — o nobre virou a cabeça na direção de Li Wei.",
-
-      "cena.disfarce_jardim.texto":
-        "As roupas ainda estão quentes do último servo que as usou. Li Wei as veste e encurva os ombros como alguém que passou a vida carregando peso. Um guarda passa, olha de relance e continua. O disfarce funciona — por ora.",
-      "cena.disfarce_jardim.textoAlt":
-        "O disfarce é rápido, mas Li Wei sente que o tempo está se esgotando. O guarda hesita ao passar, mas segue em frente.",
+      "cena.jardins.e1.feedback": "O nobre virou a cabeça na direção de Li Wei.",
+      "cena.disfarce_jardim.texto": "As roupas ainda estão quentes do último servo que as usou. Li Wei as veste e encurva os ombros como alguém que passou a vida carregando peso. Um guarda passa, olha de relance e continua. O disfarce funciona — por ora.",
+      "cena.disfarce_jardim.textoAlt": "O disfarce é rápido, mas Li Wei sente que o tempo está se esgotando. O guarda hesita ao passar, mas segue em frente.",
       "cena.disfarce_jardim.e0.texto":    "Continuar avançando disfarçado",
-      "cena.disfarce_jardim.e0.feedback": "-1 suspeita, +1 progresso — invisível entre os servos.",
-
-      "cena.corredores.texto":
-        "Os corredores de serviço levam ao coração do palácio — paredes de pedra úmida, lanternas que cospem fuligem, e o cheiro de cozinhas distantes. Li Wei avança quando ouve passos regulares se aproximando. Um guarda. A poucos metros.",
-      "cena.corredores.textoAlt":
-        "Os corredores parecem mais vigiados do que deveriam. Os passos se aproximam rápido — e o guarda levanta o olhar diretamente para Li Wei.",
+      "cena.disfarce_jardim.e0.feedback": "Invisível entre os servos.",
+      "cena.corredores.texto": "Os corredores de serviço levam ao coração do palácio — paredes de pedra úmida, lanternas que cospem fuligem, e o cheiro de cozinhas distantes. Li Wei avança quando ouve passos regulares se aproximando. Um guarda. A poucos metros.",
+      "cena.corredores.textoAlt": "Os corredores parecem mais vigiados do que deveriam. Os passos se aproximam rápido — e o guarda levanta o olhar diretamente para Li Wei.",
       "cena.corredores.e0.texto":    "Se esconder atrás de uma coluna de pedra",
       "cena.corredores.e0.feedback": "Li Wei recua para as sombras sem fazer som.",
       "cena.corredores.e1.texto":    "Continuar andando como se nada houvesse",
-      "cena.corredores.e1.feedback": "+1 suspeita — o guarda seguiu Li Wei com o olhar.",
-
-      "cena.escondido.texto":
-        "Li Wei achata o corpo contra a coluna. O guarda passa murmurando sobre o banquete do dia seguinte, indiferente ao mundo. Ao lado, um baú de madeira está entreaberto — dentro, roupas dobradas de um servo do salão.",
-      "cena.escondido.textoAlt":
-        "Li Wei mal respira. O guarda para por um instante — a lanterna oscila — e então seus passos recomeçam e se perdem no corredor.",
+      "cena.corredores.e1.feedback": "O guarda seguiu Li Wei com o olhar.",
+      "cena.escondido.texto": "Li Wei achata o corpo contra a coluna. O guarda passa murmurando sobre o banquete do dia seguinte, indiferente ao mundo. Ao lado, um baú de madeira está entreaberto — dentro, roupas dobradas de um servo do salão.",
+      "cena.escondido.textoAlt": "Li Wei mal respira. O guarda para por um instante — a lanterna oscila — e então seus passos recomeçam e se perdem no corredor.",
       "cena.escondido.e0.texto":    "Vestir as roupas do baú e avançar disfarçado",
-      "cena.escondido.e0.feedback": "-1 suspeita, +1 progresso — o disfarce apaga o rastro.",
+      "cena.escondido.e0.feedback": "O disfarce apaga o rastro.",
       "cena.escondido.e1.texto":    "Aproveitar o silêncio e avançar rapidamente",
-      "cena.escondido.e1.feedback": "+1 progresso — Li Wei avança antes que alguém retorne.",
-
-      "cena.guarda_olhando.texto":
-        "Um guarda bloqueia o caminho perto do eixo central — aquele que leva direto ao Salão da Harmonia Suprema. Ele olha para Li Wei sem piscar. A mão pousa devagar sobre o cabo da lança.",
-      "cena.guarda_olhando.textoAlt":
-        "O guarda reconhece algo. Talvez a postura. Talvez o olhar. A mão na lança aperta. Qualquer movimento brusco e tudo acaba aqui.",
+      "cena.escondido.e1.feedback": "Li Wei avança antes que alguém retorne.",
+      "cena.guarda_olhando.texto": "Um guarda bloqueia o caminho perto do eixo central — aquele que leva direto ao Salão da Harmonia Suprema. Ele olha para Li Wei sem piscar. A mão pousa devagar sobre o cabo da lança.",
+      "cena.guarda_olhando.textoAlt": "O guarda reconhece algo. Talvez a postura. Talvez o olhar. A mão na lança aperta. Qualquer movimento brusco e tudo acaba aqui.",
       "cena.guarda_olhando.e0.texto":    "Fazer uma reverência lenta e respeitosa",
-      "cena.guarda_olhando.e0.feedback": "-1 suspeita — o guarda recua, confuso, mas satisfeito.",
+      "cena.guarda_olhando.e0.feedback": "O guarda recua, confuso, mas satisfeito.",
       "cena.guarda_olhando.e1.texto":    "Fingir procurar algo no chão e desviar o caminho",
-      "cena.guarda_olhando.e1.feedback": "+1 suspeita — o guarda seguiu Li Wei com o olhar, mas não agiu.",
-
-      "cena.passagem_secreta.texto":
-        "Li Wei pressiona a mão contra uma parede de tijolos escuros e sente o recuo. Uma passagem estreita se abre — o cheiro de incenso velho e pedra fria indica que leva diretamente ao interior do palácio. Poucos sabem que ela existe.",
-      "cena.passagem_secreta.textoAlt":
-        "Com a suspeita crescendo a cada passo, Li Wei tropeça em uma passagem oculta. Escura, estreita — mas longe de todos os olhos.",
+      "cena.guarda_olhando.e1.feedback": "O guarda seguiu Li Wei com o olhar, mas não agiu.",
+      "cena.passagem_secreta.texto": "Li Wei pressiona a mão contra uma parede de tijolos escuros e sente o recuo. Uma passagem estreita se abre — o cheiro de incenso velho e pedra fria indica que leva diretamente ao interior do palácio. Poucos sabem que ela existe.",
+      "cena.passagem_secreta.textoAlt": "Com a suspeita crescendo a cada passo, Li Wei tropeça em uma passagem oculta. Escura, estreita — mas longe de todos os olhos.",
       "cena.passagem_secreta.e0.texto":    "Entrar na passagem secreta",
-      "cena.passagem_secreta.e0.feedback": "-1 suspeita, +1 progresso — Li Wei desaparece dos olhos dos guardas.",
+      "cena.passagem_secreta.e0.feedback": "Li Wei desaparece dos olhos dos guardas.",
       "cena.passagem_secreta.e1.texto":    "Ignorar e seguir pelo caminho principal",
       "cena.passagem_secreta.e1.feedback": "Li Wei fecha a parede e segue em frente.",
 
-      "cena.corredor_central.texto":
-        "O grande pátio central se abre diante de Li Wei. Ao fundo, as portas lacadas do Salão da Harmonia Suprema — Taihe Dian — onde o Imperador recebe a corte. Um oficial imperial examina cada rosto que passa, com a mão sobre um registro aberto.",
-      "cena.corredor_central.textoAlt":
-        "Li Wei chega ao pátio central com o pulso disparado. O oficial já olhou para ele duas vezes. Não há onde se esconder — apenas escolher como passar.",
+      /* FINAL CORRIDOR — only 2 choices remain (change #1) */
+      "cena.corredor_central.texto": "O grande pátio central se abre diante de Li Wei. Ao fundo, as portas lacadas do Salão da Harmonia Suprema — Taihe Dian — onde o Imperador recebe a corte. Um oficial imperial examina cada rosto que passa, com a mão sobre um registro aberto.",
+      "cena.corredor_central.textoAlt": "Li Wei chega ao pátio central com o pulso disparado. O oficial já olhou para ele duas vezes. Não há onde se esconder — apenas escolher como passar.",
       "cena.corredor_central.e0.texto":    "Afirmar com firmeza que tem audiência marcada",
-      "cena.corredor_central.e0.feedback": "+1 suspeita — o oficial anotou o nome. Algo não fechou.",
+      "cena.corredor_central.e0.feedback": "O oficial anotou o nome. Algo não fechou.",
       "cena.corredor_central.e1.texto":    "Aguardar uma distração e se infiltrar",
-      "cena.corredor_central.e1.feedback": "+1 progresso — Li Wei passa enquanto o oficial vira as costas.",
-      "cena.corredor_central.e2.texto":    "Recuar e procurar outro acesso",
-      "cena.corredor_central.e2.feedback": "Li Wei recua sem chamar atenção.",
+      "cena.corredor_central.e1.feedback": "Li Wei passa enquanto o oficial vira as costas.",
 
-      "cena.final.texto":
-        "As portas do Salão da Harmonia Suprema estão à frente. O incenso queima. Dentro, o Imperador aguarda a corte — sem saber que a conspiração que ameaça seu trono já está dentro de seus muros. Li Wei segura o pergaminho com o selo verdadeiro.",
-      "cena.final.textoAlt":
-        "Li Wei está diante das portas com os guardas atrás dele — mais próximos a cada segundo. Agora. Ou nunca.",
+      "cena.final.texto": "As portas do Salão da Harmonia Suprema estão à frente. O incenso queima. Dentro, o Imperador aguarda a corte — sem saber que a conspiração que ameaça seu trono já está dentro de seus muros. Li Wei segura o pergaminho com o selo verdadeiro.",
+      "cena.final.textoAlt": "Li Wei está diante das portas com os guardas atrás dele — mais próximos a cada segundo. Agora. Ou nunca.",
       "cena.final.e0.texto":    "Entregar o pergaminho ao Imperador",
       "cena.final.e0.feedback": "Li Wei avança. Sem hesitar.",
     },
-
-    /* ══════════════════════════════════════════════
-       ENGLISH
-    ══════════════════════════════════════════════ */
     en: {
       "menu.titulo":          "The Emperor's Seal",
       "menu.subtitulo":       "A conspiracy in the Forbidden City",
@@ -655,127 +982,91 @@ const I18n = (() => {
       "stats.alternativos":   "Alternate ends",
       "stats.resetar":        "Reset statistics",
       "idioma.titulo":        "Idioma / Language / 中文",
-
       "fim.vitoria.icone":   "☆",
       "fim.vitoria.titulo":  "The Empire was saved",
       "fim.vitoria.texto":   "The Emperor shatters the forged seal before the court. He recognises the true mark on the scroll Li Wei carried. A quiet order is given — and the conspirators are taken before dawn. The fate of the Empire changed tonight.",
       "fim.vitoria.var.baixa_sus":  "Li Wei moved like a shadow. No guard suspected a thing — and the conspiracy had no chance to react.",
       "fim.vitoria.var.media_sus":  "There were moments of danger, but Li Wei's resolve proved stronger than any obstacle.",
       "fim.vitoria.var.alta_sus":   "Li Wei barely made it. Every step was a gamble — and courage outweighed caution.",
-
       "fim.alternativo.icone":  "◇",
       "fim.alternativo.titulo": "The truth arrived in time",
       "fim.alternativo.texto":  "The message reaches the Emperor's hands at the very moment the guards pin Li Wei down. He reads. His eyes close for an instant. Then he orders the messenger released. The mission cost Li Wei his freedom — but it saved the throne.",
       "fim.alternativo.var.rapido":    "Pure boldness. Li Wei forced every passage and arrived at the limit — but arrived.",
       "fim.alternativo.var.cauteloso": "Caution almost sufficed. Almost.",
-
       "fim.derrota.icone":   "◆",
       "fim.derrota.titulo":  "The conspiracy prevailed",
       "fim.derrota.texto":   "Li Wei is captured before reaching the hall. The scroll bearing the true seal vanishes into the hands of corrupt guards. In the dungeons of the Forbidden City, silence is absolute — and the Empire will never know what was lost this night.",
       "fim.derrota.var.baixa_sus":  "The mission ended too soon. The Forbidden City does not forgive the unprepared.",
       "fim.derrota.var.alta_sus":   "Every mistake left a trail. The conspirators were waiting.",
 
-      "cena.inicio.texto":
-        "Li Wei stands before the immense Meridian Gate — Wu Men — the main entrance to the Forbidden City. The crimson walls rise above him like the walls of a forbidden world. Beneath his robes, the scroll bearing the true seal weighs like lead. If discovered here, there will be no trial. Only the silence of the dungeons.",
-      "cena.inicio.textoAlt":
-        "Li Wei arrives at the Meridian Gate with his heart hammering. Two guards are already fixing their gaze on him. One wrong move now — and the conspiracy wins before it can even be exposed.",
+      /* INTRO — rewritten for clarity and urgency (change #2) */
+      "cena.inicio.texto": "Li Wei is an imperial messenger with a single mission: deliver the scroll bearing the true seal to the Emperor before it is too late. Inside the Forbidden City, conspirators are using a forged seal to seize power — and they have until dawn. If the Emperor does not see the proof tonight, the Empire falls.\n\nLi Wei stops before the immense Meridian Gate. The crimson walls rise around him. Beneath his robes, the scroll weighs like lead. To be discovered now means death — without trial.",
+      "cena.inicio.textoAlt": "Li Wei arrives at the Meridian Gate with his heart hammering. Two guards are already fixing their gaze on him — and the night is passing. One wrong move now — and the conspiracy wins before it can be exposed.",
       "cena.inicio.e0.texto":    "Attempt to pass through the Meridian Gate",
       "cena.inicio.e0.feedback": "Li Wei takes a deep breath and walks towards the guards.",
       "cena.inicio.e1.texto":    "Skirt the walls and find a way in from the back",
       "cena.inicio.e1.feedback": "Li Wei moves away unhurriedly, without looking back.",
 
-      "cena.portao.texto":
-        "At the Meridian Gate, two guards cross their spears to block the passage. Behind them, the vast stone courtyard leads to the heart of imperial power. One of the guards watches Li Wei with attention that goes beyond routine.",
-      "cena.portao.textoAlt":
-        "Movement at the gate slows. One guard adjusts his spear and steps forward. His eyes say he has already decided something is wrong.",
+      "cena.portao.texto": "At the Meridian Gate, two guards cross their spears to block the passage. Behind them, the vast stone courtyard leads to the heart of imperial power. One of the guards watches Li Wei with attention that goes beyond routine.",
+      "cena.portao.textoAlt": "Movement at the gate slows. One guard adjusts his spear and steps forward. His eyes say he has already decided something is wrong.",
       "cena.portao.e0.texto":    "Invent a story and try to talk past the guards",
-      "cena.portao.e0.feedback": "+1 suspicion — the story worked, but the guard noted Li Wei's face.",
+      "cena.portao.e0.feedback": "The story worked — but the guard noted Li Wei's face.",
       "cena.portao.e1.texto":    "Wait for an opening and slip through quickly",
-      "cena.portao.e1.feedback": "+2 suspicion — a guard shouted. Li Wei did not stop.",
-
-      "cena.furtivo.texto":
-        "Away from the main gate, Li Wei finds the less-guarded edges of the wall. Two paths open before him: the Imperial Gardens, dense with ancient trees and dark pavilions, or the internal service corridors that cut through the palace from below.",
-      "cena.furtivo.textoAlt":
-        "Li Wei edges along the walls with slow, measured steps. Any sound out of place could seal his fate.",
+      "cena.portao.e1.feedback": "A guard shouted. Li Wei did not stop.",
+      "cena.furtivo.texto": "Away from the main gate, Li Wei finds the less-guarded edges of the wall. Two paths open before him: the Imperial Gardens, dense with ancient trees and dark pavilions, or the internal service corridors that cut through the palace from below.",
+      "cena.furtivo.textoAlt": "Li Wei edges along the walls with slow, measured steps. Any sound out of place could seal his fate.",
       "cena.furtivo.e0.texto":    "Cross through the Imperial Gardens",
-      "cena.furtivo.e0.feedback": "+1 progress — the vegetation provides enough cover.",
+      "cena.furtivo.e0.feedback": "The vegetation provides enough cover.",
       "cena.furtivo.e1.texto":    "Use the internal service corridors",
-      "cena.furtivo.e1.feedback": "+1 progress — the corridors are silent for now.",
-
-      "cena.jardins.texto":
-        "The Imperial Garden opens before Li Wei — century-old twisted trees, stones that hold histories, and pavilions where lantern-light flickers. Nobles stroll in the distance. Servants bend over flower beds. In a nearby basket, someone has left working clothes.",
-      "cena.jardins.textoAlt":
-        "The garden falls silent as Li Wei passes. A noble stops and watches for too long. The servants pretend not to see — but they see.",
+      "cena.furtivo.e1.feedback": "The corridors are silent for now.",
+      "cena.jardins.texto": "The Imperial Garden opens before Li Wei — century-old twisted trees, stones that hold histories, and pavilions where lantern-light flickers. Nobles stroll in the distance. Servants bend over flower beds. In a nearby basket, someone has left working clothes.",
+      "cena.jardins.textoAlt": "The garden falls silent as Li Wei passes. A noble stops and watches for too long. The servants pretend not to see — but they see.",
       "cena.jardins.e0.texto":    "Put on the clothes and pose as a garden servant",
       "cena.jardins.e0.feedback": "Li Wei picks up the clothes without hurrying. Nobody looks.",
       "cena.jardins.e1.texto":    "Run between the trees straight towards the palace",
-      "cena.jardins.e1.feedback": "+1 suspicion — the noble turned his head in Li Wei's direction.",
-
-      "cena.disfarce_jardim.texto":
-        "The clothes are still warm from the last servant who wore them. Li Wei puts them on and rounds his shoulders like someone who has spent a lifetime carrying weight. A guard passes, glances over, and walks on. The disguise holds — for now.",
-      "cena.disfarce_jardim.textoAlt":
-        "The disguise is quick, but Li Wei feels time running out. The guard hesitates when passing, then moves on.",
+      "cena.jardins.e1.feedback": "The noble turned his head in Li Wei's direction.",
+      "cena.disfarce_jardim.texto": "The clothes are still warm from the last servant who wore them. Li Wei puts them on and rounds his shoulders like someone who has spent a lifetime carrying weight. A guard passes, glances over, and walks on. The disguise holds — for now.",
+      "cena.disfarce_jardim.textoAlt": "The disguise is quick, but Li Wei feels time running out. The guard hesitates when passing, then moves on.",
       "cena.disfarce_jardim.e0.texto":    "Continue advancing in disguise",
-      "cena.disfarce_jardim.e0.feedback": "-1 suspicion, +1 progress — invisible among the servants.",
-
-      "cena.corredores.texto":
-        "The service corridors lead to the heart of the palace — damp stone walls, soot-spitting lanterns, the smell of distant kitchens. Li Wei moves forward and then hears steady footsteps approaching. A guard. A few metres away.",
-      "cena.corredores.textoAlt":
-        "The corridors feel more heavily watched than they should be. The footsteps approach fast — and the guard raises his eyes directly to Li Wei.",
+      "cena.disfarce_jardim.e0.feedback": "Invisible among the servants.",
+      "cena.corredores.texto": "The service corridors lead to the heart of the palace — damp stone walls, soot-spitting lanterns, the smell of distant kitchens. Li Wei moves forward and then hears steady footsteps approaching. A guard. A few metres away.",
+      "cena.corredores.textoAlt": "The corridors feel more heavily watched than they should be. The footsteps approach fast — and the guard raises his eyes directly to Li Wei.",
       "cena.corredores.e0.texto":    "Hide behind a stone column",
       "cena.corredores.e0.feedback": "Li Wei steps back into the shadows without a sound.",
       "cena.corredores.e1.texto":    "Keep walking as if nothing is amiss",
-      "cena.corredores.e1.feedback": "+1 suspicion — the guard followed Li Wei with his eyes.",
-
-      "cena.escondido.texto":
-        "Li Wei presses flat against the column. The guard passes muttering about the next day's banquet, indifferent to the world. Beside Li Wei, a wooden chest stands half-open — inside, folded clothes belonging to a hall servant.",
-      "cena.escondido.textoAlt":
-        "Li Wei barely breathes. The guard pauses for a moment — the lantern sways — then his footsteps resume and fade down the corridor.",
+      "cena.corredores.e1.feedback": "The guard followed Li Wei with his eyes.",
+      "cena.escondido.texto": "Li Wei presses flat against the column. The guard passes muttering about the next day's banquet, indifferent to the world. Beside Li Wei, a wooden chest stands half-open — inside, folded clothes belonging to a hall servant.",
+      "cena.escondido.textoAlt": "Li Wei barely breathes. The guard pauses for a moment — the lantern sways — then his footsteps resume and fade down the corridor.",
       "cena.escondido.e0.texto":    "Put on the clothes from the chest and advance in disguise",
-      "cena.escondido.e0.feedback": "-1 suspicion, +1 progress — the disguise erases the trail.",
+      "cena.escondido.e0.feedback": "The disguise erases the trail.",
       "cena.escondido.e1.texto":    "Use the silence and advance quickly",
-      "cena.escondido.e1.feedback": "+1 progress — Li Wei moves on before anyone returns.",
-
-      "cena.guarda_olhando.texto":
-        "A guard blocks the path near the central axis — the one that leads directly to the Hall of Supreme Harmony. He stares at Li Wei without blinking. His hand rests slowly on the hilt of his spear.",
-      "cena.guarda_olhando.textoAlt":
-        "The guard recognises something. Perhaps the posture. Perhaps the eyes. The grip on the spear tightens. Any sudden move and it ends here.",
+      "cena.escondido.e1.feedback": "Li Wei moves on before anyone returns.",
+      "cena.guarda_olhando.texto": "A guard blocks the path near the central axis — the one that leads directly to the Hall of Supreme Harmony. He stares at Li Wei without blinking. His hand rests slowly on the hilt of his spear.",
+      "cena.guarda_olhando.textoAlt": "The guard recognises something. Perhaps the posture. Perhaps the eyes. The grip on the spear tightens. Any sudden move and it ends here.",
       "cena.guarda_olhando.e0.texto":    "Make a slow, respectful bow",
-      "cena.guarda_olhando.e0.feedback": "-1 suspicion — the guard steps back, confused but satisfied.",
+      "cena.guarda_olhando.e0.feedback": "The guard steps back, confused but satisfied.",
       "cena.guarda_olhando.e1.texto":    "Pretend to search for something on the ground and change direction",
-      "cena.guarda_olhando.e1.feedback": "+1 suspicion — the guard followed Li Wei with his eyes, but did not act.",
-
-      "cena.passagem_secreta.texto":
-        "Li Wei presses his hand against a wall of dark bricks and feels it give. A narrow passage opens — the smell of old incense and cold stone suggests it leads directly into the palace interior. Few people know it exists.",
-      "cena.passagem_secreta.textoAlt":
-        "With suspicion growing at every step, Li Wei stumbles onto a hidden passage. Dark, narrow — but far from every watching eye.",
+      "cena.guarda_olhando.e1.feedback": "The guard followed Li Wei with his eyes, but did not act.",
+      "cena.passagem_secreta.texto": "Li Wei presses his hand against a wall of dark bricks and feels it give. A narrow passage opens — the smell of old incense and cold stone suggests it leads directly into the palace interior. Few people know it exists.",
+      "cena.passagem_secreta.textoAlt": "With suspicion growing at every step, Li Wei stumbles onto a hidden passage. Dark, narrow — but far from every watching eye.",
       "cena.passagem_secreta.e0.texto":    "Enter the secret passage",
-      "cena.passagem_secreta.e0.feedback": "-1 suspicion, +1 progress — Li Wei vanishes from the guards' sight.",
+      "cena.passagem_secreta.e0.feedback": "Li Wei vanishes from the guards' sight.",
       "cena.passagem_secreta.e1.texto":    "Ignore it and continue along the main path",
       "cena.passagem_secreta.e1.feedback": "Li Wei seals the wall shut and moves on.",
 
-      "cena.corredor_central.texto":
-        "The great central courtyard opens before Li Wei. At the far end, the lacquered doors of the Hall of Supreme Harmony — Taihe Dian — where the Emperor receives the court. An imperial official scrutinises every face that passes, hand resting on an open register.",
-      "cena.corredor_central.textoAlt":
-        "Li Wei arrives at the central courtyard with his pulse racing. The official has already looked at him twice. There is nowhere to hide — only to choose how to pass.",
+      /* FINAL CORRIDOR — only 2 choices remain (change #1) */
+      "cena.corredor_central.texto": "The great central courtyard opens before Li Wei. At the far end, the lacquered doors of the Hall of Supreme Harmony — Taihe Dian — where the Emperor receives the court. An imperial official scrutinises every face that passes, hand resting on an open register.",
+      "cena.corredor_central.textoAlt": "Li Wei arrives at the central courtyard with his pulse racing. The official has already looked at him twice. There is nowhere to hide — only to choose how to pass.",
       "cena.corredor_central.e0.texto":    "State firmly that a court audience has been arranged",
-      "cena.corredor_central.e0.feedback": "+1 suspicion — the official wrote down the name. Something didn't add up.",
+      "cena.corredor_central.e0.feedback": "The official wrote down the name. Something didn't add up.",
       "cena.corredor_central.e1.texto":    "Wait for a distraction and slip through",
-      "cena.corredor_central.e1.feedback": "+1 progress — Li Wei passes while the official turns away.",
-      "cena.corredor_central.e2.texto":    "Pull back and look for another way in",
-      "cena.corredor_central.e2.feedback": "Li Wei retreats without drawing attention.",
+      "cena.corredor_central.e1.feedback": "Li Wei passes while the official turns away.",
 
-      "cena.final.texto":
-        "The doors of the Hall of Supreme Harmony stand before Li Wei. Incense burns. Inside, the Emperor waits for his court — unaware that the conspiracy threatening his throne is already within his walls. Li Wei grips the scroll bearing the true seal.",
-      "cena.final.textoAlt":
-        "Li Wei stands before the doors with guards closing in behind him — drawing nearer with every second. Now. Or never.",
+      "cena.final.texto": "The doors of the Hall of Supreme Harmony stand before Li Wei. Incense burns. Inside, the Emperor waits for his court — unaware that the conspiracy threatening his throne is already within his walls. Li Wei grips the scroll bearing the true seal.",
+      "cena.final.textoAlt": "Li Wei stands before the doors with guards closing in behind him — drawing nearer with every second. Now. Or never.",
       "cena.final.e0.texto":    "Deliver the scroll to the Emperor",
       "cena.final.e0.feedback": "Li Wei steps forward. Without hesitation.",
     },
-
-    /* ══════════════════════════════════════════════
-       中文（简体）
-    ══════════════════════════════════════════════ */
     zh: {
       "menu.titulo":          "皇帝的玉玺",
       "menu.subtitulo":       "紫禁城中的阴谋",
@@ -795,126 +1086,94 @@ const I18n = (() => {
       "stats.alternativos":   "特殊结局",
       "stats.resetar":        "重置统计",
       "idioma.titulo":        "Idioma / Language / 中文",
-
       "fim.vitoria.icone":   "☆",
       "fim.vitoria.titulo":  "帝国得救了",
       "fim.vitoria.texto":   "皇帝在朝堂之上亲手碎毁了伪造的玉玺，认出了李威带来的真印。他低声颁下一道旨意——阴谋者在黎明前便被押走。帝国的命运在这一夜改变了。",
       "fim.vitoria.var.baixa_sus":  "李威如幽灵般穿行，无人察觉——阴谋者来不及反应。",
       "fim.vitoria.var.media_sus":  "险象环生，但李威的意志胜过了一切阻碍。",
       "fim.vitoria.var.alta_sus":   "李威险些未能成功，每一步都是赌注——但勇气终究胜过了谨慎。",
-
       "fim.alternativo.icone":  "◇",
       "fim.alternativo.titulo": "真相及时送达",
       "fim.alternativo.texto":  "信件在侍卫按住李威的那一刻送到了皇帝手中。他看完，眼睛微微闭上片刻，随即下令释放信使。这次使命让李威付出了自由的代价——但保住了龙椅。",
       "fim.alternativo.var.rapido":    "纯粹的胆气。李威强行闯过每一道关口，在最后一刻抵达。",
       "fim.alternativo.var.cauteloso": "谨慎几乎就够了。几乎。",
-
       "fim.derrota.icone":   "◆",
       "fim.derrota.titulo":  "阴谋得逞",
       "fim.derrota.texto":   "李威在抵达大殿之前被捕。载有真印的卷轴消失在腐败侍卫手中。紫禁城的地牢里，沉默无边——帝国永远不会知道这一夜失去了什么。",
       "fim.derrota.var.baixa_sus":  "使命结束得太早。紫禁城不宽恕毫无准备的人。",
       "fim.derrota.var.alta_sus":   "每一个错误都留下了痕迹。阴谋者早已等候多时。",
 
-      "cena.inicio.texto":
-        "李威停在巍峨的午门前——紫禁城的正门。朱红色的城墙如禁地之壁高耸入云。衣袍之下，那载有真印的卷轴沉甸甸地压着他。若在此处被发现，不会有任何审判——只有地牢里无尽的沉默。",
-      "cena.inicio.textoAlt":
-        "李威到达午门时心跳如鼓。两名侍卫已将目光锁定在他身上。此刻一个错误——阴谋就会在揭露之前得手。",
+      /* INTRO — rewritten for clarity and urgency (change #2) */
+      "cena.inicio.texto": "李威是一名皇廷信使，肩负唯一使命：在为时已晚之前，将载有真印的卷轴送达皇帝。紫禁城内，阴谋者正以伪造的玉玺图谋篡权——他们只剩黎明之前的时间。若皇帝今夜见不到证据，帝国将会覆灭。\n\n李威停在巍峨的午门前。朱红色的城墙在四周高耸。衣袍之下，卷轴沉甸甸地压着他。此刻被发现，便是死路一条——不会有任何审判。",
+      "cena.inicio.textoAlt": "李威到达午门时心跳如鼓。两名侍卫已将目光锁定在他身上——而夜晚正在流逝。此刻一个错误——阴谋就会在揭露之前得手。",
       "cena.inicio.e0.texto":    "尝试从午门正门通过",
       "cena.inicio.e0.feedback": "李威深吸一口气，向侍卫走去。",
       "cena.inicio.e1.texto":    "绕过城墙，从后方寻找入口",
       "cena.inicio.e1.feedback": "李威不慌不忙地离开，头也不回。",
 
-      "cena.portao.texto":
-        "在午门，两名侍卫交叉长矛封住通道。身后，宽阔的石砖广场通向皇权的核心。其中一名侍卫以超出寻常的专注注视着李威。",
-      "cena.portao.textoAlt":
-        "城门前的动静慢了下来。一名侍卫调整长矛向前迈步，眼神里已经断定有什么不对劲。",
+      "cena.portao.texto": "在午门，两名侍卫交叉长矛封住通道。身后，宽阔的石砖广场通向皇权的核心。其中一名侍卫以超出寻常的专注注视着李威。",
+      "cena.portao.textoAlt": "城门前的动静慢了下来。一名侍卫调整长矛向前迈步，眼神里已经断定有什么不对劲。",
       "cena.portao.e0.texto":    "编造一个故事，试图说服侍卫",
-      "cena.portao.e0.feedback": "+1 怀疑——故事奏效了，但侍卫记住了李威的脸。",
+      "cena.portao.e0.feedback": "故事奏效了，但侍卫记住了李威的脸。",
       "cena.portao.e1.texto":    "等待空隙，迅速穿过",
-      "cena.portao.e1.feedback": "+2 怀疑——一名侍卫大喊。李威没有停步。",
-
-      "cena.furtivo.texto":
-        "远离正门，李威找到了城墙守备较薄弱的地段。两条路摆在面前：植被茂密、黑暗亭台林立的御花园，或是从宫殿底部穿行的内部服务走廊。",
-      "cena.furtivo.textoAlt":
-        "李威沿城墙缓慢而谨慎地移动，对任何异常声响保持警觉。",
+      "cena.portao.e1.feedback": "一名侍卫大喊。李威没有停步。",
+      "cena.furtivo.texto": "远离正门，李威找到了城墙守备较薄弱的地段。两条路摆在面前：植被茂密、黑暗亭台林立的御花园，或是从宫殿底部穿行的内部服务走廊。",
+      "cena.furtivo.textoAlt": "李威沿城墙缓慢而谨慎地移动，对任何异常声响保持警觉。",
       "cena.furtivo.e0.texto":    "穿越御花园",
-      "cena.furtivo.e0.feedback": "+1 进度——茂密的植被提供了足够的掩护。",
+      "cena.furtivo.e0.feedback": "茂密的植被提供了足够的掩护。",
       "cena.furtivo.e1.texto":    "使用内部服务走廊",
-      "cena.furtivo.e1.feedback": "+1 进度——走廊目前寂静无声。",
-
-      "cena.jardins.texto":
-        "御花园在李威面前展开——盘虬百年的古树、承载历史的奇石、灯笼摇曳的亭台。达官贵人在远处漫步，仆役们弯腰侍弄花圃。附近一只竹篓里，有人留下了劳作的衣物。",
-      "cena.jardins.textoAlt":
-        "李威经过时，园中陷入沉寂。一位贵族驻足凝视，时间长得有些异常。仆役们装作没看见——但都看见了。",
+      "cena.furtivo.e1.feedback": "走廊目前寂静无声。",
+      "cena.jardins.texto": "御花园在李威面前展开——盘虬百年的古树、承载历史的奇石、灯笼摇曳的亭台。达官贵人在远处漫步，仆役们弯腰侍弄花圃。附近一只竹篓里，有人留下了劳作的衣物。",
+      "cena.jardins.textoAlt": "李威经过时，园中陷入沉寂。一位贵族驻足凝视，时间长得有些异常。仆役们装作没看见——但都看见了。",
       "cena.jardins.e0.texto":    "换上衣物，扮成园中仆役",
       "cena.jardins.e0.feedback": "李威不慌不忙地拿起衣物，无人注视。",
       "cena.jardins.e1.texto":    "穿越树丛，直奔宫殿",
-      "cena.jardins.e1.feedback": "+1 怀疑——那位贵族将头转向了李威的方向。",
-
-      "cena.disfarce_jardim.texto":
-        "衣物还带着上一位仆役的余温。李威穿上后微微弓背，像一个操劳了一生的人。一名侍卫走过，扫了一眼便继续前行。伪装奏效——暂时如此。",
-      "cena.disfarce_jardim.textoAlt":
-        "伪装仓促完成，但李威感到时间所剩无几。侍卫经过时稍作迟疑，随后走开。",
+      "cena.jardins.e1.feedback": "那位贵族将头转向了李威的方向。",
+      "cena.disfarce_jardim.texto": "衣物还带着上一位仆役的余温。李威穿上后微微弓背，像一个操劳了一生的人。一名侍卫走过，扫了一眼便继续前行。伪装奏效——暂时如此。",
+      "cena.disfarce_jardim.textoAlt": "伪装仓促完成，但李威感到时间所剩无几。侍卫经过时稍作迟疑，随后走开。",
       "cena.disfarce_jardim.e0.texto":    "继续伪装前进",
-      "cena.disfarce_jardim.e0.feedback": "-1 怀疑，+1 进度——隐没于仆役之中。",
-
-      "cena.corredores.texto":
-        "服务走廊通向宫殿核心——潮湿的石墙、喷吐烟灰的灯笼、远处厨房飘来的气味。李威向前走去，忽然听见沉稳的脚步声逐渐靠近。一名侍卫。就在几步之外。",
-      "cena.corredores.textoAlt":
-        "走廊的戒备似乎比应有的更加严密。脚步声迅速逼近——侍卫径直将目光投向李威。",
+      "cena.disfarce_jardim.e0.feedback": "隐没于仆役之中。",
+      "cena.corredores.texto": "服务走廊通向宫殿核心——潮湿的石墙、喷吐烟灰的灯笼、远处厨房飘来的气味。李威向前走去，忽然听见沉稳的脚步声逐渐靠近。一名侍卫。就在几步之外。",
+      "cena.corredores.textoAlt": "走廊的戒备似乎比应有的更加严密。脚步声迅速逼近——侍卫径直将目光投向李威。",
       "cena.corredores.e0.texto":    "躲在石柱后面",
       "cena.corredores.e0.feedback": "李威无声地退入阴影之中。",
       "cena.corredores.e1.texto":    "若无其事地继续走",
-      "cena.corredores.e1.feedback": "+1 怀疑——侍卫用目光追随了李威。",
-
-      "cena.escondido.texto":
-        "李威紧贴柱子。侍卫走过，喃喃抱怨着明日的宴席，对世界漠然。李威旁边，一口木箱半开着——里面叠放着一套殿中仆役的衣物。",
-      "cena.escondido.textoAlt":
-        "李威几乎屏住呼吸。侍卫停了一下——灯笼微微晃动——随后脚步声重新响起，消失在走廊深处。",
+      "cena.corredores.e1.feedback": "侍卫用目光追随了李威。",
+      "cena.escondido.texto": "李威紧贴柱子。侍卫走过，喃喃抱怨着明日的宴席，对世界漠然。李威旁边，一口木箱半开着——里面叠放着一套殿中仆役的衣物。",
+      "cena.escondido.textoAlt": "李威几乎屏住呼吸。侍卫停了一下——灯笼微微晃动——随后脚步声重新响起，消失在走廊深处。",
       "cena.escondido.e0.texto":    "换上箱中衣物，伪装前进",
-      "cena.escondido.e0.feedback": "-1 怀疑，+1 进度——伪装抹去了踪迹。",
+      "cena.escondido.e0.feedback": "伪装抹去了踪迹。",
       "cena.escondido.e1.texto":    "趁寂静迅速前进",
-      "cena.escondido.e1.feedback": "+1 进度——李威在任何人返回之前继续前行。",
-
-      "cena.guarda_olhando.texto":
-        "一名侍卫堵住了通往中轴线的道路——那条直通太和殿的通道。他一眨不眨地凝视着李威，手缓缓放上了长矛的矛柄。",
-      "cena.guarda_olhando.textoAlt":
-        "侍卫认出了什么。也许是姿态，也许是眼神。握矛的手收紧了。任何突然的动作，一切都将在此终结。",
+      "cena.escondido.e1.feedback": "李威在任何人返回之前继续前行。",
+      "cena.guarda_olhando.texto": "一名侍卫堵住了通往中轴线的道路——那条直通太和殿的通道。他一眨不眨地凝视着李威，手缓缓放上了长矛的矛柄。",
+      "cena.guarda_olhando.textoAlt": "侍卫认出了什么。也许是姿态，也许是眼神。握矛的手收紧了。任何突然的动作，一切都将在此终结。",
       "cena.guarda_olhando.e0.texto":    "缓缓深鞠一躬，表示恭敬",
-      "cena.guarda_olhando.e0.feedback": "-1 怀疑——侍卫后退一步，困惑但满意。",
+      "cena.guarda_olhando.e0.feedback": "侍卫后退一步，困惑但满意。",
       "cena.guarda_olhando.e1.texto":    "假装在地上寻找东西，悄悄改变方向",
-      "cena.guarda_olhando.e1.feedback": "+1 怀疑——侍卫用目光追随李威，但没有采取行动。",
-
-      "cena.passagem_secreta.texto":
-        "李威将手按在一堵黑砖墙上，感到轻微的松动。一条狭窄的通道开启——旧香与冷石的气味表明它直通宫殿内部。知道它存在的人寥寥无几。",
-      "cena.passagem_secreta.textoAlt":
-        "随着怀疑在每一步中积聚，李威偶然发现了一条隐藏通道。幽暗狭窄——但远离所有眼睛。",
+      "cena.guarda_olhando.e1.feedback": "侍卫用目光追随李威，但没有采取行动。",
+      "cena.passagem_secreta.texto": "李威将手按在一堵黑砖墙上，感到轻微的松动。一条狭窄的通道开启——旧香与冷石的气味表明它直通宫殿内部。知道它存在的人寥寥无几。",
+      "cena.passagem_secreta.textoAlt": "随着怀疑在每一步中积聚，李威偶然发现了一条隐藏通道。幽暗狭窄——但远离所有眼睛。",
       "cena.passagem_secreta.e0.texto":    "进入秘密通道",
-      "cena.passagem_secreta.e0.feedback": "-1 怀疑，+1 进度——李威从侍卫的视线中消失。",
+      "cena.passagem_secreta.e0.feedback": "李威从侍卫的视线中消失。",
       "cena.passagem_secreta.e1.texto":    "无视它，沿主路继续前行",
       "cena.passagem_secreta.e1.feedback": "李威将暗门关好，继续前行。",
 
-      "cena.corredor_central.texto":
-        "宽阔的中心广场在李威面前展开。远处，太和殿——皇帝接受朝见之所——的朱漆大门巍然矗立。一名官员审视着每一张经过的面孔，手按在一册摊开的名录上。",
-      "cena.corredor_central.textoAlt":
-        "李威抵达中心广场时脉搏飞速跳动。官员已经看了他两次。无处藏身——只能选择如何通过。",
+      /* FINAL CORRIDOR — only 2 choices remain (change #1) */
+      "cena.corredor_central.texto": "宽阔的中心广场在李威面前展开。远处，太和殿——皇帝接受朝见之所——的朱漆大门巍然矗立。一名官员审视着每一张经过的面孔，手按在一册摊开的名录上。",
+      "cena.corredor_central.textoAlt": "李威抵达中心广场时脉搏飞速跳动。官员已经看了他两次。无处藏身——只能选择如何通过。",
       "cena.corredor_central.e0.texto":    "坚定地声称已安排觐见",
-      "cena.corredor_central.e0.feedback": "+1 怀疑——官员记下了名字，有什么对不上。",
+      "cena.corredor_central.e0.feedback": "官员记下了名字，有什么对不上。",
       "cena.corredor_central.e1.texto":    "等待时机，趁乱混入",
-      "cena.corredor_central.e1.feedback": "+1 进度——李威趁官员转身时通过。",
-      "cena.corredor_central.e2.texto":    "后撤，寻找另一条路",
-      "cena.corredor_central.e2.feedback": "李威悄无声息地退后。",
+      "cena.corredor_central.e1.feedback": "李威趁官员转身时通过。",
 
-      "cena.final.texto":
-        "太和殿的大门就在眼前。香烟袅袅。殿内，皇帝等待着朝见——却不知威胁他龙椅的阴谋已在宫墙之内。李威握紧了那卷载有真印的卷轴。",
-      "cena.final.textoAlt":
-        "李威站在大门前，身后的侍卫一步步逼近。此刻。或永不。",
+      "cena.final.texto": "太和殿的大门就在眼前。香烟袅袅。殿内，皇帝等待着朝见——却不知威胁他龙椅的阴谋已在宫墙之内。李威握紧了那卷载有真印的卷轴。",
+      "cena.final.textoAlt": "李威站在大门前，身后的侍卫一步步逼近。此刻。或永不。",
       "cena.final.e0.texto":    "将卷轴呈交皇帝",
       "cena.final.e0.feedback": "李威向前踏出一步，毫不犹豫。",
     },
   };
 
-  let idiomaAtual = "pt";
+  var idiomaAtual = "pt";
 
   function get(chave) {
     return (TEXTOS[idiomaAtual] && TEXTOS[idiomaAtual][chave])
@@ -1005,7 +1264,7 @@ const Storage = (() => {
 
 
 /* ═══════════════════════════════════════════════════════════════════════
-   MÓDULO: AudioModule — sistema da beta estável
+   MÓDULO: AudioModule
 ═══════════════════════════════════════════════════════════════════════ */
 const AudioModule = (() => {
   var ctx        = null;
@@ -1134,11 +1393,11 @@ const Transitions = (() => {
   }
 
   function animarBotoes() {
-    var botoes = document.querySelectorAll(".btn-escolha");
-    botoes.forEach(function(btn, i) {
-      btn.style.transitionDelay = (i * 80) + "ms";
-      void btn.offsetWidth;
-      btn.classList.add("visivel");
+    var cards = document.querySelectorAll(".card-escolha");
+    cards.forEach(function(card, i) {
+      card.style.transitionDelay = (i * 90) + "ms";
+      void card.offsetWidth;
+      card.classList.add("visivel");
     });
   }
 
@@ -1153,6 +1412,8 @@ const Transitions = (() => {
         requestAnimationFrame(function() {
           para.classList.add("visivel");
           overlay.classList.remove("ativo");
+          // Scroll to top on screen change for kiosk
+          window.scrollTo(0, 0);
         });
       });
     }, 300);
@@ -1212,6 +1473,7 @@ const GameState = (() => {
 
 /* ═══════════════════════════════════════════════════════════════════════
    DADOS DAS CENAS
+   CHANGE #1: corredor_central now has only 2 choices (e2 removed)
 ═══════════════════════════════════════════════════════════════════════ */
 const CENAS = {
   inicio: {
@@ -1278,10 +1540,10 @@ const CENAS = {
   },
   corredor_central: {
     imagem: "imagens/corredor_imperial.jpg", emoji: "🏛️",
+    /* Only 2 meaningful choices remain — e2 ("look for another way") removed */
     escolhas: [
-      { chave: "e0", ds: 1, dp: 1, prox: "final",    tipo: "negativo" },
-      { chave: "e1", ds: 0, dp: 1, prox: "final",    tipo: "positivo" },
-      { chave: "e2", ds: 0, dp: 0, prox: "_desvio_", tipo: "neutro"   },
+      { chave: "e0", ds: 1, dp: 1, prox: "final", tipo: "negativo" },
+      { chave: "e1", ds: 0, dp: 1, prox: "final", tipo: "positivo" },
     ],
   },
   final: {
@@ -1363,10 +1625,12 @@ const UI = (() => {
     var prev = GameState.getFeedbackTimer();
     if (prev) clearTimeout(prev);
     box.textContent = texto;
-    box.className   = tipo || "neutro";
+    // Always use neutral class — no color hints
+    box.className   = "neutro";
     box.classList.add("visivel");
+    /* CHANGE #3: increased duration from 2500ms to 4500ms for kiosk readability */
     GameState.setFeedbackTimer(
-      setTimeout(function() { box.classList.remove("visivel"); }, 2500)
+      setTimeout(function() { box.classList.remove("visivel"); }, 4500)
     );
   }
 
@@ -1397,42 +1661,47 @@ const UI = (() => {
       var divBotoes = document.getElementById("botoes");
       divBotoes.innerHTML = "";
 
+      // Scroll to top of game area when new scene loads
+      window.scrollTo({ top: 0, behavior: "smooth" });
+
       cena.escolhas.forEach(function(escolha) {
-        var btn = document.createElement("button");
-        btn.className   = "btn-escolha";
-        btn.textContent = I18n.get("cena." + id + "." + escolha.chave + ".texto");
+        var imgData = (CHOICE_IMAGES[id] && CHOICE_IMAGES[id][escolha.chave]) || {};
 
-        btn.addEventListener("pointerdown", function() {
-          AudioModule.init();
-          btn.classList.add("pressionado");
-          setTimeout(function() { btn.classList.remove("pressionado"); }, 250);
-          AudioModule.sons.clique();
+        var card = renderCard({
+          texto:  I18n.get("cena." + id + "." + escolha.chave + ".texto"),
+          imagem: imgData.src   || "",
+          emoji:  imgData.emoji || "◇",
+          tipo:   escolha.tipo  || "neutro",
+          onPress: function() {
+            AudioModule.init();
+            AudioModule.sons.clique();
 
-          var result    = GameState.aplicarDeltas(escolha.ds, escolha.dp);
-          var susBefore = result.susBefore;
-          atualizarBarras();
+            var result    = GameState.aplicarDeltas(escolha.ds, escolha.dp);
+            var susBefore = result.susBefore;
+            atualizarBarras();
 
-          if (escolha.ds > 0)      AudioModule.sons.erro();
-          else if (escolha.dp > 0) AudioModule.sons.sucesso();
+            if (escolha.ds > 0)      AudioModule.sons.erro();
+            else if (escolha.dp > 0) AudioModule.sons.sucesso();
 
-          var est = GameState.get();
-          if (est.suspeita > susBefore) Transitions.flashTensao(est.suspeita / 3);
+            var est = GameState.get();
+            if (est.suspeita > susBefore) Transitions.flashTensao(est.suspeita / 3);
 
-          var fbTexto = I18n.get("cena." + id + "." + escolha.chave + ".feedback");
-          var fbChave = "cena." + id + "." + escolha.chave + ".feedback";
-          if (fbTexto && fbTexto !== fbChave) {
-            exibirFeedback(fbTexto, escolha.tipo);
-          }
+            var fbTexto = I18n.get("cena." + id + "." + escolha.chave + ".feedback");
+            var fbChave = "cena." + id + "." + escolha.chave + ".feedback";
+            if (fbTexto && fbTexto !== fbChave) {
+              exibirFeedback(fbTexto, escolha.tipo);
+            }
 
-          if (est.suspeita >= 3) {
-            setTimeout(function() { mostrarPreso(); }, 700);
-            return;
-          }
+            if (est.suspeita >= 3) {
+              setTimeout(function() { mostrarPreso(); }, 700);
+              return;
+            }
 
-          setTimeout(function() { exibirCena(escolha.prox); }, 750);
+            setTimeout(function() { exibirCena(escolha.prox); }, 2200);
+          },
         });
 
-        divBotoes.appendChild(btn);
+        divBotoes.appendChild(card);
       });
 
       requestAnimationFrame(function() { Transitions.animarBotoes(); });
@@ -1548,15 +1817,15 @@ const UI = (() => {
   }
 
   return {
-    irParaMenu:           irParaMenu,
-    irParaStats:          irParaStats,
-    irParaIdioma:         irParaIdioma,
-    irParaJogo:           irParaJogo,
-    atualizarBarras:      atualizarBarras,
-    exibirCena:           exibirCena,
-    atualizarTelaStats:   atualizarTelaStats,
+    irParaMenu:            irParaMenu,
+    irParaStats:           irParaStats,
+    irParaIdioma:          irParaIdioma,
+    irParaJogo:            irParaJogo,
+    atualizarBarras:       atualizarBarras,
+    exibirCena:            exibirCena,
+    atualizarTelaStats:    atualizarTelaStats,
     atualizarBotoesIdioma: atualizarBotoesIdioma,
-    exibirFeedback:       exibirFeedback,
+    exibirFeedback:        exibirFeedback,
   };
 })();
 
